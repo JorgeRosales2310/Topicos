@@ -16,4 +16,5 @@ urlpatterns = [
     path('api/v1/tickets', include('modules.tickets.api.urls')),
     path('api/v1/dispositivos/', include('modules.tickets.api.dispositivos_urls')),
     path('api/v1/reports/', include('modules.reports.api.urls')),
+    path('api/v1/agente/', include('modules.agente.api.urls')),
 ]

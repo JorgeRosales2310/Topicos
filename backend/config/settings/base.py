@@ -50,6 +50,7 @@ BUSINESS_MODULES = [
     'modules.logs.apps.LogsConfig',
     'modules.tickets.apps.TicketsConfig',
     'modules.reports.apps.ReportsConfig',
+    'modules.agente.apps.AgenteConfig',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + BUSINESS_MODULES

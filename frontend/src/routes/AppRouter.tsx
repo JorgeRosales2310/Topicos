@@ -9,6 +9,7 @@ import { ReportsLayout } from '@/modules/reports/components/ReportsLayout';
 import { StaticReports } from '@/modules/reports/components/StaticReports';
 import { VoiceReport } from '@/modules/reports/components/VoiceReport';
 import { VisualDashboard } from '@/modules/reports/components/VisualDashboard';
+import { AgenteDashboard } from '@/modules/agente/components/AgenteDashboard';
 
 export const AppRouter: React.FC = () => {
   return (
@@ -45,6 +46,15 @@ export const AppRouter: React.FC = () => {
         element={
           <ProtectedRoute>
             <NlpDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/agente"
+        element={
+          <ProtectedRoute>
+            <AgenteDashboard />
           </ProtectedRoute>
         }
       />

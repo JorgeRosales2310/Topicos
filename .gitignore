@@ -29,5 +29,8 @@ dist-ssr/
 # Notebooks
 .ipynb_checkpoints/
 
-# Vista previa y validación de documentos generados
-docs/.build/
+# Documentación local (no subir al repositorio)
+docs/
+
+# Trazas y checkpoints locales del agente
+backend/logs_agente/

@@ -27,6 +27,7 @@ export const Navbar: React.FC = () => {
             <Link to="/tickets" style={{ color: 'var(--text-primary)' }}>Tickets</Link>
             <Link to="/reportes" style={{ color: 'var(--text-primary)' }}>Reportes</Link>
             <Link to="/nlp" style={{ color: 'var(--text-primary)' }}>NLP</Link>
+            <Link to="/agente" style={{ color: 'var(--text-primary)' }}>Agente IA</Link>
             <Link to="/logs" style={{ color: 'var(--text-primary)' }}>Logs</Link>
           </div>
         )}

@@ -14,6 +14,7 @@ El backend usa Django REST Framework y PostgreSQL/Supabase. El frontend usa Reac
 - Reportes estáticos con exportación CSV y PDF mediante la impresión del navegador; dashboard de métricas de tickets.
 - Reportes de IA por voz o texto, seleccionando Groq o DeepSeek. Reconocimiento y lectura de voz mediante el navegador.
 - Consulta de logs HTTP con búsqueda, filtros, paginación y exportación de la página visible.
+- **Agente de IA de Mesa de Ayuda (`/agente`):** integra Google Gemini con los patrones *Router y especialistas*, *Tool use* (conectado al clasificador NLP del primer parcial, tickets, métricas y manual técnico) y *Human in the loop* (pausa duradera con aprobación, edición o rechazo antes de escribir en tickets), con traza reproducible en `backend/logs_agente/trazas.jsonl`.
 
 La integración Bonita permanece en el código, pero está retirada del menú y no forma parte del recorrido actual. El sistema no descubre ni monitorea automáticamente dispositivos, no inspecciona redes de Packet Tracer ni confirma físicamente la causa de una falla.
 
@@ -61,6 +62,7 @@ Copiar la plantilla solo si `backend/.env` todavía no existe; no reemplazar una
 - `DJANGO_SECRET_KEY`: secreto del backend.
 - `DATABASE_URL`: conexión PostgreSQL de Supabase; alternativamente, usar los campos `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_PORT` y `DB_SSLMODE`.
 - `GROQ_API_KEY` y `GROQ_MODEL`, o las variables `DEEPSEEK_*`, si se utilizarán reportes con IA.
+- `GEMINI_API_KEY` (y opcionalmente `GEMINI_MODEL=gemini-3.5-flash-lite` y `GEMINI_ROUTER_MODEL=gemini-3.5-flash-lite`) para el **Agente de IA** en `/agente`.
 
 Django carga primero `backend/.env` y luego el `.env` de la raíz sin reemplazar variables ya definidas. No publicar estos archivos ni claves reales. El frontend utiliza la API Django; no necesita la clave de servicio de Supabase.
 
@@ -211,6 +213,10 @@ Los endpoints requieren JWT. Enviar `Authorization: Bearer TOKEN` después de in
 | GET | `/api/v1/reports/executive` | Resumen de métricas mediante IA |
 | POST | `/api/v1/reports/voice` | Consulta transcrita o escrita; proveedor `groq` o `deepseek` |
 | GET | `/api/v1/logs/` | Logs HTTP, filtros y resumen; acceso de administrador |
+| GET | `/api/v1/agente/estado/` | Estado del agente (Gemini, modelo NLP, patrones y límites) |
+| POST | `/api/v1/agente/consultar/` | Ejecuta el agente (Router + Tool use + Human in the loop) |
+| POST | `/api/v1/agente/aprobar/` | Aprueba, edita o rechaza una acción pausada en checkpoint |
+| GET | `/api/v1/agente/historial/` | Consulta las trazas recientes registradas en `trazas.jsonl` |
 
 Documentación: [informe técnico](docs/informe_tecnico.pdf). El endpoint de estado NLP no comprueba disponibilidad de Supabase ni Bonita. No hay actualizaciones en tiempo real del avance de cada etapa: la secuencia de tarjetas presenta visualmente una respuesta que el backend ya completó.
 
@@ -227,7 +233,17 @@ Para probar el aprovisionamiento desde una base vacía, sin conectarse a Supabas
 
 ```powershell
 python backend/manage.py test modules.tickets.test_instalacion --settings=config.settings.pruebas_instalacion
+python backend/manage.py test modules.agente --settings=config.settings.pruebas_instalacion
 ```
+
+Para ejecutar la demostración reproducible de los 5 casos del agente (en modo `--simulado` sin gastar cuota o `--real` usando `GEMINI_API_KEY`):
+
+```powershell
+python tests/demo_agente_5_casos.py --simulado
+python tests/demo_agente_5_casos.py --real --salida docs/evidencias_agente.json
+```
+
+Informe técnico y guion de defensa del proyecto final: [informe del agente](docs/informe_agente_ia.md) y [guion de defensa (2 min)](docs/guion_defensa_2min.md).
 
 Esta prueba usa SQLite en memoria: crea las tablas, repite el comando sin perder datos, rechaza un esquema incompatible y comprueba login, registro de ticket, reportes y logs. No sustituye la prueba de una instancia PostgreSQL recién creada.
 
