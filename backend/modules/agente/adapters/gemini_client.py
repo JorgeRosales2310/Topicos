@@ -74,6 +74,11 @@ class GeminiClient:
                 logger.info('Gemini respondió HTTP 429; reintentando en %s s (intento %s/%s).', espera, intento + 1, self.max_reintentos_429)
                 time.sleep(espera)
                 continue
+            if response.status_code in (500, 502, 503, 504) and intento < self.max_reintentos_429:
+                espera = 2 * (intento + 1)
+                logger.info('Gemini respondió HTTP %s; reintentando en %s s (intento %s/%s).', response.status_code, espera, intento + 1, self.max_reintentos_429)
+                time.sleep(espera)
+                continue
             break
 
         if response.status_code != 200:
@@ -84,6 +89,7 @@ class GeminiClient:
                 403: 'La clave GEMINI_API_KEY no tiene permisos para este modelo (HTTP 403).',
                 404: f'El modelo Gemini "{modelo_objetivo}" no existe o no está disponible (HTTP 404).',
                 429: 'Se superó la cuota o límite de peticiones de Gemini (HTTP 429). Intenta en unos segundos.',
+                503: 'Los servidores de Gemini están temporalmente saturados (HTTP 503). Vuelve a presionar Enviar en unos segundos.',
             }
             raise DomainException(
                 mensajes.get(response.status_code, f'Gemini respondió con HTTP {response.status_code}.'),
